@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Xem phim {{ movie.title }}{% endblock %}
+
+{% block content %}
+<div id="light-overlay"></div>
+
+<style>
+    #light-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95); /* Màu đen độ mờ 95% */
+        z-index: 1040; /* Nằm đè lên menu */
+        display: none; /* Mặc định ẩn */
+        pointer-events: none; /* Cho phép click xuyên qua nếu cần, nhưng ở đây ta dùng JS toggle */
+    }
+    /* Khung video phải nổi lên trên màn hình đen */
+    .video-highlight {
+        position: relative;
+        z-index: 1050; /* Cao hơn overlay */
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="video-highlight ratio ratio-16x9 bg-black shadow-lg border border-secondary rounded overflow-hidden">
+            {% if episode %}
+                <iframe src="{{ episode.video_url }}" allowfullscreen></iframe>
+            {% elif movie.trailer_key %}
+                <iframe src="https://www.youtube.com/embed/{{ movie.trailer_key }}?autoplay=1" allowfullscreen></iframe>
+            {% else %}
+                <div class="d-flex align-items-center justify-content-center text-white">
+                    <h3><i class="fas fa-exclamation-triangle text-warning"></i> Phim đang cập nhật Server</h3>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="mt-3 p-3 bg-dark rounded position-relative" style="z-index: 1050;">
+            <h2 class="text-white">{{ movie.title }}</h2>
+            <p class="text-muted">Bạn đang xem phim tại WebPhim Clone.</p>
+            
+            <div class="mt-3">
+                <button id="btn-light" class="btn btn-secondary me-2" onclick="toggleLights()">
+                    <i class="fas fa-lightbulb"></i> Tắt đèn
+                </button>
+                
+                <button class="btn btn-danger" onclick="reportError()">
+                    <i class="fas fa-exclamation-circle"></i> Báo lỗi
+                </button>
+            </div>
+        </div>
+
+        {% if movie.episodes.all %}
+        <div class="mt-4 position-relative" style="z-index: 1050;">
+            <h4 class="text-warning">Danh sách tập</h4>
+            <div class="d-flex flex-wrap gap-2">
+                {% for ep in movie.episodes.all %}
+                <a href="{% url 'movie_watch_episode' movie.slug ep.id %}" 
+                   class="btn btn-outline-light {% if ep.id == episode.id %}active{% endif %}">
+                    Tập {{ ep.episode_number }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. Hàm xử lý Tắt/Bật đèn
+    function toggleLights() {
+        var overlay = document.getElementById('light-overlay');
+        var btn = document.getElementById('btn-light');
+        
+        if (overlay.style.display === 'block') {
+            // Đang tối -> Bật sáng lại
+            overlay.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-lightbulb"></i> Tắt đèn';
+            btn.classList.replace('btn-light', 'btn-secondary');
+        } else {
+            // Đang sáng -> Tắt đèn (Hiện màn hình đen)
+            overlay.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-lightbulb"></i> Bật đèn';
+            btn.classList.replace('btn-secondary', 'btn-light');
+        }
+    }
+
+    // 2. Hàm xử lý Báo lỗi
+    function reportError() {
+        // Trong thực tế, chỗ này sẽ gọi API gửi mail cho Admin
+        // Ở đây ta dùng alert để mô phỏng
+        alert('✅ Đã gửi báo cáo thành công!\n\nChúng tôi sẽ kiểm tra tập phim này và khắc phục sớm nhất.');
+    }
+</script>
+{% endblock %}

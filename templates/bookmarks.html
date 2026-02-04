@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Tủ phim của tôi - WebPhim{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="fas fa-heart text-danger display-4 me-3"></i>
+        <div>
+            <h3 class="text-white fw-bold mb-0">TỦ PHIM CỦA TÔI</h3>
+            <p class="text-light small mb-0">Danh sách các bộ phim bạn đã lưu.</p>
+        </div>
+    </div>
+
+    {% if movies %}
+        <div class="row row-cols-2 row-cols-md-5 g-4">
+            {% for movie in movies %}
+            <div class="col">
+                <a href="{% url 'movie_detail' movie.slug %}" class="text-decoration-none">
+                    <div class="card movie-card h-100">
+                        <div class="position-relative">
+                            <img src="{{ movie.poster_path }}" class="card-img-top" alt="{{ movie.title }}" style="height: 280px; object-fit: cover;">
+                            
+                            <a href="{% url 'toggle_favorite' movie.slug %}" 
+                               class="position-absolute top-0 end-0 btn btn-sm btn-dark text-white m-1 border-0" 
+                               style="opacity: 0.8;"
+                               title="Bỏ thích" 
+                               onclick="return confirm('Bạn muốn xóa phim này khỏi tủ?');">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                        <div class="card-body p-2 bg-dark">
+                            <h6 class="card-title movie-title text-center mb-0 text-white">{{ movie.title }}</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-secondary text-center mt-5 p-5">
+            <h4><i class="far fa-folder-open"></i> Tủ phim đang trống!</h4>
+            <p>Hãy dạo một vòng trang chủ và thả tim cho những bộ phim bạn yêu thích nhé.</p>
+            <a href="{% url 'home' %}" class="btn btn-danger mt-2">Về trang chủ</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

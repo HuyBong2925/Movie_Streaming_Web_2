@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="mb-5">
+    <h3 class="text-warning mb-3 border-start border-4 border-warning ps-2">PHIM ĐỀ CỬ</h3>
+    
+    <div class="swiper mySwiper rounded shadow-lg">
+        <div class="swiper-wrapper">
+            {% for movie in featured_movies %}
+            <div class="swiper-slide position-relative">
+                <img src="{{ movie.backdrop_path }}" class="d-block w-100" style="height: 400px; object-fit: cover; opacity: 0.8;">
+                
+                <div class="position-absolute bottom-0 start-0 p-4 w-100" style="background: linear-gradient(to top, black, transparent);">
+                    <h2 class="text-white fw-bold display-5">{{ movie.title }}</h2>
+                    <p class="text-white-50"><i class="fas fa-star text-warning"></i> {{ movie.vote_average }}/10</p>
+                    <a href="{% url 'movie_detail' movie.slug %}" class="btn btn-danger btn-lg rounded-pill px-4"><i class="fas fa-play"></i> Xem Ngay</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="swiper-button-next text-white"></div>
+        <div class="swiper-button-prev text-white"></div>
+        <div class="swiper-pagination"></div>
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="text-white border-start border-4 border-danger ps-2 mb-0">PHIM MỚI CẬP NHẬT</h3>
+        <a href="#" class="text-white-50 small">Xem tất cả <i class="fas fa-angle-right"></i></a>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-4 g-4">
+        {% for movie in latest_movies %}
+        <div class="col">
+            <a href="{% url 'movie_detail' movie.slug %}" class="text-decoration-none">
+                <div class="card movie-card h-100">
+                    <div class="position-relative">
+                        <img src="{{ movie.poster_path }}" class="card-img-top" alt="{{ movie.title }}" style="height: 300px; object-fit: cover;">
+                        <span class="position-absolute top-0 end-0 bg-danger text-white badge m-2">Full HD</span>
+                    </div>
+                    <div class="card-body p-2 bg-dark">
+                        <h5 class="card-title movie-title text-center mb-0" title="{{ movie.title }}">{{ movie.title }}</h5>
+                        <p class="text-center text-secondary small mb-0">{{ movie.release_date|date:"Y" }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Kích hoạt Swiper Slider
+    var swiper = new Swiper(".mySwiper", {
+        spaceBetween: 30,
+        centeredSlides: true,
+        autoplay: {
+            delay: 3500,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: ".swiper-pagination",
+            clickable: true,
+        },
+        navigation: {
+            nextEl: ".swiper-button-next",
+            prevEl: ".swiper-button-prev",
+        },
+    });
+</script>
+{% endblock %}

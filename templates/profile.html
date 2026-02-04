@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang cá nhân - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark border-secondary shadow">
+            <div class="card-body text-center">
+                <div class="d-flex justify-content-center mb-3">
+                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold display-4 border border-4 border-secondary" style="width: 100px; height: 100px;">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                </div>
+                
+                <h4 class="text-white fw-bold">{{ user.username }}</h4>
+                <p class="text-muted small">{{ user.email }}</p>
+                
+                <hr class="border-secondary">
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'account_change_password' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-key"></i> Đổi mật khẩu
+                    </a>
+                    <form method="post" action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light w-100">
+                            <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <h3 class="text-white border-start border-4 border-danger ps-2 mb-4">Lịch sử bình luận</h3>
+        
+        {% if reviews %}
+            <div class="list-group">
+                {% for review in reviews %}
+                <div class="list-group-item list-group-item-action bg-dark border-secondary text-white mb-2 rounded">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1 text-danger">
+                            <a href="{% url 'movie_detail' review.movie.slug %}" class="text-decoration-none text-danger">
+                                {{ review.movie.title }}
+                            </a>
+                        </h5>
+                        <small class="text-muted">{{ review.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <div class="mb-1">
+                        <span class="text-warning small"><i class="fas fa-star"></i> {{ review.rating }}/10</span>
+                        <p class="mt-1 mb-0 text-white-50">{{ review.content }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-secondary">
+                Bạn chưa bình luận phim nào cả.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
